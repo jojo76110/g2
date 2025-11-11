@@ -1,0 +1,381 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>GameHub - 酷炫游戏中心</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanta/0.5.24/vanta.birds.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        :root {
+            --primary-cyan: #00ffff;
+            --primary-purple: #8b5cf6;
+            --primary-pink: #ec4899;
+            --primary-green: #00ff41;
+            --dark-bg: #0a0a0a;
+            --dark-card: #1a1a1a;
+            --dark-border: #333333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', monospace;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--primary-cyan), var(--primary-purple), var(--primary-pink));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 20px var(--primary-cyan), 0 0 40px var(--primary-cyan), 0 0 60px var(--primary-cyan);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+            border: 1px solid var(--dark-border);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.2);
+            border-color: var(--primary-cyan);
+        }
+        
+        .game-icon {
+            font-size: 3rem;
+            background: linear-gradient(45deg, var(--primary-purple), var(--primary-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .grid-pattern {
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+<script src="https://statics.moonshot.cn/sdk/preview-widgets.min.js" defer=""></script></head>
+<body>
+    <!-- 动态背景 -->
+    <div id="vanta-bg" class="hero-bg"></div>
+    
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-md border-b border-cyan-500/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-gamepad text-2xl gradient-text"></i>
+                    <span class="orbitron text-xl font-bold gradient-text">GameHub</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html#games" class="text-gray-300 hover:text-cyan-400 transition-colors duration-300">游戏库</a>
+                    <a href="index.html#about" class="text-gray-300 hover:text-cyan-400 transition-colors duration-300">关于</a>
+                    <a href="index.html#contact" class="text-gray-300 hover:text-cyan-400 transition-colors duration-300">联系</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 主要内容 -->
+    <main class="pt-16">
+        <!-- 英雄区域 -->
+        <section class="relative min-h-screen flex items-center justify-center grid-pattern">
+            <div class="text-center z-10 max-w-4xl mx-auto px-4">
+                <h1 class="orbitron text-6xl md:text-8xl font-black mb-6 gradient-text floating">
+                    GAME HUB
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-2xl mx-auto">
+                    探索30个精心制作的HTML5游戏，每一个都充满乐趣与挑战
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button onclick="scrollToGames()" class="px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full font-semibold text-lg hover:neon-glow transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-play mr-2"></i>
+                        开始游戏
+                    </button>
+                    <div class="flex items-center space-x-2 text-cyan-400">
+                        <i class="fas fa-users pulse-animation"></i>
+                        <span>30+ 精彩游戏</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 游戏库 -->
+        <section id="games" class="py-20 bg-gradient-to-b from-gray-900 to-black">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 scroll-reveal">
+                    <h2 class="orbitron text-4xl md:text-5xl font-bold gradient-text mb-4">
+                        游戏库
+                    </h2>
+                    <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+                        从经典到创新，总有一款游戏适合你
+                    </p>
+                </div>
+                
+                <!-- 游戏网格 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+                    <!-- 游戏卡片将通过JavaScript动态生成 -->
+                </div>
+                
+                <!-- 加载更多按钮 -->
+                <div class="text-center">
+                    <button id="load-more" class="px-8 py-3 border-2 border-cyan-500 text-cyan-400 rounded-full hover:bg-cyan-500 hover:text-black transition-all duration-300 transform hover:scale-105">
+                        加载更多游戏
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 统计区域 -->
+        <section class="py-16 bg-black/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    <div class="scroll-reveal">
+                        <div class="orbitron text-4xl font-bold gradient-text mb-2">30+</div>
+                        <div class="text-gray-400">精彩游戏</div>
+                    </div>
+                    <div class="scroll-reveal">
+                        <div class="orbitron text-4xl font-bold gradient-text mb-2">100%</div>
+                        <div class="text-gray-400">免费游玩</div>
+                    </div>
+                    <div class="scroll-reveal">
+                        <div class="orbitron text-4xl font-bold gradient-text mb-2">24/7</div>
+                        <div class="text-gray-400">随时可用</div>
+                    </div>
+                    <div class="scroll-reveal">
+                        <div class="orbitron text-4xl font-bold gradient-text mb-2">∞</div>
+                        <div class="text-gray-400">无限乐趣</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- 页脚 -->
+    <footer class="bg-black/80 border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="flex items-center justify-center space-x-3 mb-4">
+                <i class="fas fa-gamepad text-2xl gradient-text"></i>
+                <span class="orbitron text-xl font-bold gradient-text">GameHub</span>
+            </div>
+            <p class="text-gray-400 mb-4">
+                为游戏爱好者打造的终极游戏中心
+            </p>
+            <p class="text-gray-500 text-sm">
+                © 2024 GameHub. 开源项目，仅供学习交流使用。
+            </p>
+        </div>
+    </footer>
+    
+    <script>
+        // 游戏数据
+        const games = [
+            { name: '糖果消消乐', icon: '🍭', file: '01-Candy-Crush-Game/index.html', category: '益智', color: 'from-pink-400 to-purple-600' },
+            { name: '射箭游戏', icon: '🏹', file: '02-Archery-Game/index.html', category: '射击', color: 'from-yellow-400 to-orange-600' },
+            { name: '打字游戏', icon: '⌨️', file: '03-Speed-Typing-Game/index.html', category: '技能', color: 'from-blue-400 to-cyan-600' },
+            { name: '打砖块', icon: '🧱', file: '04-Breakout-Game/index.html', category: '经典', color: 'from-red-400 to-pink-600' },
+            { name: '扫雷', icon: '💣', file: '05-Minesweeper-Game/index.html', category: '益智', color: 'from-gray-400 to-gray-600' },
+            { name: '堆塔游戏', icon: '🏗️', file: '06-Tower-Blocks/index.html', category: '反应', color: 'from-green-400 to-blue-600' },
+            { name: '乒乓球', icon: '🏓', file: '07-Ping-Pong-Game/index.html', category: '体育', color: 'from-indigo-400 to-purple-600' },
+            { name: '俄罗斯方块', icon: '🟦', file: '08-Tetris-Game/index.html', category: '经典', color: 'from-purple-400 to-pink-600' },
+            { name: '迷宫游戏', icon: '🌀', file: '09-Tilting-Maze-Game/index.html', category: '益智', color: 'from-teal-400 to-green-600' },
+            { name: '记忆卡片', icon: '🎴', file: '10-Memory-Card-Game/index.html', category: '记忆', color: 'from-orange-400 to-red-600' },
+            { name: '石头剪刀布', icon: '✊', file: '11-Rock-Paper-Scissors/index.html', category: '对战', color: 'from-blue-400 to-indigo-600' },
+            { name: '数字猜谜', icon: '🔢', file: '12-Type-Number-Guessing-Game/index.html', category: '益智', color: 'from-green-400 to-teal-600' },
+            { name: '井字棋', icon: '❌', file: '13-Tic-Tac-Toe/index.html', category: '策略', color: 'from-red-400 to-orange-600' },
+            { name: '贪吃蛇', icon: '🐍', file: '14-Snake-Game/index.html', category: '经典', color: 'from-green-400 to-lime-600' },
+            { name: '四子棋', icon: '🔴', file: '15-Connect-Four-Game/index.html', category: '策略', color: 'from-yellow-400 to-red-600' },
+            { name: '捕虫游戏', icon: '🐛', file: '16-Insect-Catch-Game/index.html', category: '反应', color: 'from-lime-400 to-green-600' },
+            { name: '打字练习', icon: '💬', file: '17-Typing-Game/index.html', category: '技能', color: 'from-cyan-400 to-blue-600' },
+            { name: '猜单词', icon: '📝', file: '18-Hangman-Game/index.html', category: '文字', color: 'from-amber-400 to-orange-600' },
+            { name: 'Flappy Bird', icon: '🐦', file: '19-Flappy-Bird-Game/index.html', category: '反应', color: 'from-blue-400 to-green-600' },
+            { name: 'Crossy Road', icon: '🐔', file: '20-Crossy-Road-Game/index.html', category: '反应', color: 'from-purple-400 to-indigo-600' },
+            { name: '2048', icon: '🔢', file: '21-2048-Game/index.html', category: '益智', color: 'from-orange-400 to-red-600' },
+            { name: '骰子模拟器', icon: '🎲', file: '22-Dice-Roll-Simulator/index.html', category: '工具', color: 'from-red-400 to-pink-600' },
+            { name: '形状点击器', icon: '🔗', file: '23-Shape-Clicker-Game/index.html', category: '反应', color: 'from-pink-400 to-purple-600' },
+            { name: '打字挑战', icon: '⌨️', file: '24-Typing-Game/index.html', category: '技能', color: 'from-teal-400 to-cyan-600' },
+            { name: '语音猜数字', icon: '🎤', file: '25-Speak-Number-Guessing-Game/index.html', category: '语音', color: 'from-indigo-400 to-purple-600' },
+            { name: '水果忍者', icon: '🍎', file: '26-Fruit-Slicer-Game/index.html', category: '动作', color: 'from-red-400 to-pink-600' },
+            { name: '知识问答', icon: '❓', file: '27-Quiz-Game/index.html', category: '知识', color: 'from-yellow-400 to-orange-600' },
+            { name: '表情符号捕捉', icon: '😀', file: '28-Emoji-Catcher-Game/index.html', category: '反应', color: 'from-green-400 to-blue-600' },
+            { name: '打地鼠', icon: '🐹', file: '29-Whack-A-Mole-Game/index.html', category: '反应', color: 'from-amber-400 to-yellow-600' },
+            { name: 'Simon Says', icon: '🔵', file: '30-Simon-Says-Game/index.html', category: '记忆', color: 'from-blue-400 to-indigo-600' }
+        ];
+        
+        let displayedGames = 12;
+        
+        // 初始化Vanta.js背景
+        VANTA.BIRDS({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            backgroundColor: 0x0a0a0a,
+            color1: 0x00ffff,
+            color2: 0x8b5cf6,
+            colorMode: "lerpGradient",
+            birdSize: 1.20,
+            wingSpan: 25.00,
+            speedLimit: 4.00,
+            separation: 20.00,
+            alignment: 20.00,
+            cohesion: 20.00,
+            quantity: 3.00
+        });
+        
+        // 渲染游戏卡片
+        function renderGames() {
+            const container = document.querySelector('.grid');
+            const gamesToShow = games.slice(0, displayedGames);
+            
+            container.innerHTML = gamesToShow.map(game => `
+                <div class="card-hover bg-gray-900/50 backdrop-blur-sm rounded-xl p-6 cursor-pointer scroll-reveal" 
+                     onclick="openGame('${game.file}')">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">${game.icon}</div>
+                        <h3 class="text-xl font-semibold mb-2 text-white">${game.name}</h3>
+                        <div class="flex items-center justify-center space-x-2 mb-4">
+                            <span class="px-3 py-1 bg-gradient-to-r ${game.color} rounded-full text-xs font-medium text-white">
+                                ${game.category}
+                            </span>
+                        </div>
+                        <div class="text-cyan-400 hover:text-cyan-300 transition-colors duration-300">
+                            <i class="fas fa-play mr-2"></i>
+                            开始游戏
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 更新加载更多按钮
+            const loadMoreBtn = document.getElementById('load-more');
+            if (displayedGames >= games.length) {
+                loadMoreBtn.style.display = 'none';
+            } else {
+                loadMoreBtn.style.display = 'inline-block';
+            }
+            
+            // 触发滚动显示动画
+            revealOnScroll();
+        }
+        
+        // 打开游戏
+        function openGame(filename) {
+            window.open(filename, '_blank', 'width=1200,height=800,resizable=yes,scrollbars=yes');
+        }
+        
+        // 滚动到游戏区域
+        function scrollToGames() {
+            document.getElementById('games').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 滚动显示动画
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.scroll-reveal');
+            
+            reveals.forEach(reveal => {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveal.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveal.classList.add('revealed');
+                }
+            });
+        }
+        
+        // 加载更多游戏
+        document.getElementById('load-more').addEventListener('click', function() {
+            displayedGames += 12;
+            renderGames();
+        });
+        
+        // 事件监听
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', function() {
+            renderGames();
+            revealOnScroll();
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+
+</body></html>
